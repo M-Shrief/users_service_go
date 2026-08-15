@@ -1,0 +1,11 @@
+version: v2
+modules:
+  - path: protobuf # needed to specify the path for proto files directory
+deps:
+  - buf.build/bufbuild/protovalidate
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE

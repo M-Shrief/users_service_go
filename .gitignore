@@ -1,0 +1,13 @@
+coverage
+
+.env
+
+*.log
+
+# Auto generated files from protobuf folder, using buf 
+gen
+
+# Certificates
+*.pem
+*.crt
+*.key
