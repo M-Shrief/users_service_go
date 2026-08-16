@@ -6,6 +6,7 @@ import (
 	"net/http"
 	pingv1 "users_service_go/gen/ping/v1"
 	"users_service_go/gen/ping/v1/pingv1connect"
+	"users_service_go/server/components/users"
 
 	"connectrpc.com/connect"
 	"connectrpc.com/validate"
@@ -34,6 +35,8 @@ func Init() {
 
 func RegisterRoutes(mux *http.ServeMux) {
 	RegistedIndexRoutes(mux)
+
+	users.Register(mux)
 }
 
 type PingServer struct{}
