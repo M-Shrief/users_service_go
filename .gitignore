@@ -4,7 +4,8 @@ coverage
 
 *.log
 
-# Auto generated files from protobuf folder, using buf 
+# Auto generated files from protobuf folder, using buf. 
+# Always considered as build artifacts. 
 gen
 
 # Certificates
