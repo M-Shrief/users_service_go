@@ -101,3 +101,7 @@ func Error() *zerolog.Event {
 func Panic() *zerolog.Event {
 	return log.Panic()
 }
+
+func Fatal() *zerolog.Event {
+	return log.Fatal()
+}
