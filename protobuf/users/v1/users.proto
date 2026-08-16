@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package users.v1;
+
+import "buf/validate/validate.proto";
+
+
+message User {
+    string id = 1 [(buf.validate.field).string.uuid = true, (buf.validate.field).required = true];
+    string username = 2 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    string password = 3 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    repeated string roles = 4 [
+        (buf.validate.field).repeated.max_items = 6,
+        (buf.validate.field).repeated.items.string = {
+            max_len: 50
+            in: ["Normal", "Management", "DBA", "Analytics", "Banned"]
+        }
+    ]; //(buf.validate.field).repeated.unique = true
+
+}
+
+message SignupRequest {
+    string username = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    string password = 2 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    repeated string roles = 3 [
+        (buf.validate.field).repeated.max_items = 6,
+        (buf.validate.field).repeated.items.string = {
+            min_len: 1
+            max_len: 50
+            in: ["Normal", "Management", "DBA", "Analytics", "Banned"]
+        }
+    ]; //(buf.validate.field).repeated.unique = true
+}
+
+message SignupResponse {
+    User user = 1;
+    string access_token = 2;
+}
+
+
+service UsersService {
+    rpc Signup(SignupRequest) returns (SignupResponse) {}
+}
