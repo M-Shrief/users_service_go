@@ -80,3 +80,45 @@ func (s *UserServer) Signup(ctx context.Context, req *usersv1.SignupRequest) (*u
 		AccessToken: token,
 	}, nil
 }
+
+func (s *UserServer) Login(ctx context.Context, req *usersv1.LoginRequest) (*usersv1.LoginResponse, error) {
+	user_model, err := gorm.G[database.User](database.Conn).
+		Where("username = ?", req.Username).
+		First(ctx)
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("User's doesn't exist"))
+	}
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror Users' Login.")
+		return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("Bad Request trying to login, try again later"))
+	}
+
+	err = auth.VerifyPassword(req.Password, user_model.Password)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("Password is incorrect"))
+	}
+
+	token, err := auth.CreateJWT(
+		time.Hour*2,
+		auth.JWTUserClaim{
+			ID:       user_model.ID.String(),
+			Username: user_model.Username,
+			Roles:    user_model.Roles,
+		},
+		auth.CreatePermissions(user_model.Roles),
+	)
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown error creating JWT token in Users' login()")
+		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("Unknown Error, try again later."))
+	}
+
+	return &usersv1.LoginResponse{
+		User: &usersv1.User{
+			Id:       user_model.ID.String(),
+			Username: user_model.Username,
+			Roles:    utils.EnumSliceToStringSlice(user_model.Roles),
+		},
+		AccessToken: token,
+	}, nil
+}
