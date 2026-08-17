@@ -123,6 +123,58 @@ func (s *UserServer) GetCurrentUser(ctx context.Context, req *usersv1.GetCurrent
 
 }
 
+func (s *UserServer) GetUserById(ctx context.Context, req *usersv1.GetUserByIdRequest) (*usersv1.GetUserByIdResponse, error) {
+	// Extract CallInfo from context
+	callInfo, ok := connect.CallInfoForHandlerContext(ctx)
+	if !ok {
+		return nil, errors.New("Authorization header couldn't be extracted")
+	}
+	// Extract a specific header value
+	auth_header := callInfo.RequestHeader().Get("Authorization")
+	if auth_header == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Authorization header is missing"))
+	}
+
+	claims, err := auth.VerifyJWT(auth_header)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	user_permissions, err := utils.InterfaceToStringSlice(claims["permissions"])
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	is_adminstrator := auth.CheckAdminstration(user_permissions, auth.OPEnum_Read)
+	if is_adminstrator == false {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	user_model, err := gorm.G[database.User](
+		database.Conn,
+		clause.Select{
+			Columns: []clause.Column{
+				{Name: "id"},
+				{Name: "username"},
+				{Name: "roles"},
+			},
+		}).
+		Where("id = ?", req.Id).
+		First(ctx)
+
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror in Users' GetCurrentUser.")
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("User's not found"))
+	}
+
+	return &usersv1.GetUserByIdResponse{
+		Id:       user_model.ID.String(),
+		Username: user_model.Username,
+		Roles:    utils.EnumSliceToStringSlice(user_model.Roles),
+	}, nil
+
+}
+
 func (s *UserServer) Signup(ctx context.Context, req *usersv1.SignupRequest) (*usersv1.SignupResponse, error) {
 	new_hashed_password, err := auth.HashPassword(req.Password)
 	if err != nil {
