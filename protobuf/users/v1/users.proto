@@ -5,6 +5,13 @@ package users.v1;
 import "buf/validate/validate.proto";
 
 
+service UsersService {
+    rpc Signup(SignupRequest) returns (SignupResponse) {}
+    rpc Login(LoginRequest) returns (LoginResponse) {}
+
+    rpc GetAll(GetAllRequest) returns (GetAllResponse) {}
+}
+
 message User {
     string id = 1 [
         (buf.validate.field).required = true,
@@ -104,12 +111,4 @@ message GetAllResponse {
             gte: 0,
         }
     ];  
-}
-
-
-service UsersService {
-    rpc Signup(SignupRequest) returns (SignupResponse) {}
-    rpc Login(LoginRequest) returns (LoginResponse) {}
-
-    rpc GetAll(GetAllRequest) returns (GetAllResponse) {}
 }
