@@ -19,6 +19,53 @@ import (
 
 type UserServer struct{}
 
+func (s *UserServer) GetAll(ctx context.Context, req *usersv1.GetAllRequest) (*usersv1.GetAllResponse, error) {
+	// Extract CallInfo from context
+	callInfo, ok := connect.CallInfoForHandlerContext(ctx)
+	if !ok {
+		return nil, errors.New("Authorization header couldn't be extracted")
+	}
+	// Extract a specific header value
+	auth_header := callInfo.RequestHeader().Get("Authorization")
+	if auth_header == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Authorization header is missing"))
+	}
+	claims, err := auth.VerifyJWT(auth_header)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authenticated"))
+	}
+	user_permissions, err := utils.InterfaceToStringSlice(claims["permissions"])
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authenticated"))
+	}
+
+	is_adminstrator := auth.CheckAdminstration(user_permissions, auth.OPEnum_Read)
+	if is_adminstrator == false {
+		return nil, connect.NewError(connect.CodePermissionDenied, fmt.Errorf("Not Authorized"))
+	}
+
+	var results []UserWithTotalCount
+
+	err = database.Conn.Table("users").
+		Select("*, COUNT(*) OVER() as total_count").
+		Limit(int(req.Limit)).
+		Offset(int(req.Offset)).
+		Find(&results).Error
+
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror in Users' GetAll.")
+		return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("Bad Request trying to login, try again later"))
+	}
+	users, total_count := DistillDBModelsWithCount(results)
+
+	return &usersv1.GetAllResponse{
+		Data:       users,
+		Limit:      req.Limit,
+		Offset:     req.Offset,
+		TotalCount: total_count,
+	}, nil
+}
+
 func (s *UserServer) Signup(ctx context.Context, req *usersv1.SignupRequest) (*usersv1.SignupResponse, error) {
 	new_hashed_password, err := auth.HashPassword(req.Password)
 	if err != nil {
