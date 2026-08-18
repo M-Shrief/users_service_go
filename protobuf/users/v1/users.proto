@@ -16,6 +16,8 @@ service UsersService {
     rpc UpdateCurrentUser(UpdateCurrentUserRequest) returns (UpdateCurrentUserResponse) {}
     rpc UpdateUserById(UpdateUserByIdRequest) returns (UpdateUserByIdResponse) {}
 
+    rpc BanUserById(BanUserByIdRequest) returns (BanUserByIdResponse) {}
+
     rpc DeleteCurrentUser(DeleteCurrentUserRequest) returns (DeleteCurrentUserResponse) {}
     rpc DeleteUserById(DeleteUserByIdRequest) returns (DeleteUserByIdResponse) {}
 
@@ -216,6 +218,14 @@ message UpdateUserByIdRequest {
 message UpdateUserByIdResponse {
 }
 
+message BanUserByIdRequest {
+    string id = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+message BanUserByIdResponse {
+}
 
 message DeleteCurrentUserRequest {
 }

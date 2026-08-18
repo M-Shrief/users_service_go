@@ -412,6 +412,41 @@ func (s *UserServer) UpdateUserById(ctx context.Context, req *usersv1.UpdateUser
 	return &usersv1.UpdateUserByIdResponse{}, nil
 }
 
+func (s *UserServer) BanUserById(ctx context.Context, req *usersv1.BanUserByIdRequest) (*usersv1.BanUserByIdResponse, error) {
+	callInfo, ok := connect.CallInfoForHandlerContext(ctx)
+	if !ok {
+		return nil, errors.New("Authorization header couldn't be extracted")
+	}
+	auth_header := callInfo.RequestHeader().Get("Authorization")
+	if auth_header == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Authorization header is missing"))
+	}
+
+	claims, err := auth.VerifyJWT(auth_header)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	user_permissions, err := utils.InterfaceToStringSlice(claims["permissions"])
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	is_adminstrator := auth.CheckAdminstration(user_permissions, auth.OPEnum_Read)
+	if is_adminstrator == false {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	// We use raw sql to make it in one query, it's fast and we ensure roles' item uniqueness like we do in the server.
+	_, err = database.Conn.Raw("UPDATE users set roles =  (select array_agg(distinct e) from unnest(array_append(users.roles, $2::role_enum)) e) WHERE id = $1", req.Id, "Banned").Rows()
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror in Users' BanUserById().")
+		return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("Unknown error while banning user by id"))
+	}
+
+	return &usersv1.BanUserByIdResponse{}, nil
+}
+
 func (s *UserServer) DeleteCurrentUser(ctx context.Context, req *usersv1.DeleteCurrentUserRequest) (*usersv1.DeleteCurrentUserResponse, error) {
 	callInfo, ok := connect.CallInfoForHandlerContext(ctx)
 	if !ok {
