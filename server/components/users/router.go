@@ -452,3 +452,39 @@ func (s *UserServer) DeleteCurrentUser(ctx context.Context, req *usersv1.DeleteC
 
 	return &usersv1.DeleteCurrentUserResponse{}, nil
 }
+
+func (s *UserServer) DeleteUserById(ctx context.Context, req *usersv1.DeleteUserByIdRequest) (*usersv1.DeleteUserByIdResponse, error) {
+	callInfo, ok := connect.CallInfoForHandlerContext(ctx)
+	if !ok {
+		return nil, errors.New("Authorization header couldn't be extracted")
+	}
+	auth_header := callInfo.RequestHeader().Get("Authorization")
+	if auth_header == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Authorization header is missing"))
+	}
+
+	claims, err := auth.VerifyJWT(auth_header)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	user_permissions, err := utils.InterfaceToStringSlice(claims["permissions"])
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	is_adminstrator := auth.CheckAdminstration(user_permissions, auth.OPEnum_Read)
+	if is_adminstrator == false {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	_, err = gorm.G[database.User](database.Conn).
+		Where("id = ?", req.Id).
+		Delete(ctx)
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror in Users' DeleteCurrentUser().")
+		return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("Bad Request, try again later"))
+	}
+
+	return &usersv1.DeleteUserByIdResponse{}, nil
+}

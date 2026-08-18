@@ -17,6 +17,8 @@ service UsersService {
     rpc UpdateUserById(UpdateUserByIdRequest) returns (UpdateUserByIdResponse) {}
 
     rpc DeleteCurrentUser(DeleteCurrentUserRequest) returns (DeleteCurrentUserResponse) {}
+    rpc DeleteUserById(DeleteUserByIdRequest) returns (DeleteUserByIdResponse) {}
+
 }
 
 message User {
@@ -220,3 +222,11 @@ message DeleteCurrentUserRequest {
 message DeleteCurrentUserResponse {
 }
 
+message DeleteUserByIdRequest {
+    string id = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+message DeleteUserByIdResponse {
+}
