@@ -1,11 +1,12 @@
 # Users service
+gRPC service to handle Users' authentication & authorization, this iteration uses Go.
 
-links:
-- https://github.com/connectrpc/connect-go
-- https://buf.build/
-    - https://protovalidate.com/
-- other frameworks:
-    - https://go-kratos.dev/docs
+## Tech Stack
+- Language: Go
+- gRPC: ConnectRPC & Buf
+- Validation: Protovalidate
+- Database: Postgres with Gorm ORM
+- Logger: Zerolog
 
 ## How To
 - Go Paths:
@@ -27,7 +28,7 @@ links:
         $ buf generate
         ```
 
-- Test with:
+- See `client.sh` for examples of making gRPC calls using `buf curl`. But in general, you can make calls like:
     - HTTP/1.1 POST request:
         ```sh
         $ curl \
