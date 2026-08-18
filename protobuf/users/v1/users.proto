@@ -14,6 +14,7 @@ service UsersService {
     rpc GetUserById(GetUserByIdRequest) returns (GetUserByIdResponse) {}
 
     rpc UpdateCurrentUser(UpdateCurrentUserRequest) returns (UpdateCurrentUserResponse) {}
+    rpc UpdateUserById(UpdateUserByIdRequest) returns (UpdateUserByIdResponse) {}
 
 }
 
@@ -187,3 +188,27 @@ message UpdateCurrentUserRequest {
 message UpdateCurrentUserResponse {
 }
 
+message UpdateUserByIdRequest {
+    string id = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+    optional string username = 2 [
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    optional string password = 3 [
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    repeated string roles = 4 [
+        (buf.validate.field).repeated.max_items = 6,
+        (buf.validate.field).repeated.items.string = {
+            min_len: 1
+            max_len: 50
+            in: ["Normal", "Management", "DBA", "Analytics", "Banned"]
+        }
+    ];
+}
+message UpdateUserByIdResponse {
+}
