@@ -278,3 +278,72 @@ func (s *UserServer) Login(ctx context.Context, req *usersv1.LoginRequest) (*use
 		AccessToken: token,
 	}, nil
 }
+
+func (s *UserServer) UpdateCurrentUser(ctx context.Context, req *usersv1.UpdateCurrentUserRequest) (*usersv1.UpdateCurrentUserResponse, error) {
+	callInfo, ok := connect.CallInfoForHandlerContext(ctx)
+	if !ok {
+		return nil, errors.New("Authorization header couldn't be extracted")
+	}
+	auth_header := callInfo.RequestHeader().Get("Authorization")
+	if auth_header == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Authorization header is missing"))
+	}
+
+	claims, err := auth.VerifyJWT(auth_header)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+	authorized_list := []string{
+		auth.CreatePermission(database.RoleEnum_Normal, auth.OPEnum_Write),
+	}
+
+	user_permissions, err := utils.InterfaceToStringSlice(claims["permissions"])
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	is_authorized := auth.CheckPermissions(authorized_list, user_permissions, auth.OPEnum_Write)
+	if is_authorized == false {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	user_claim := claims["user"].(map[string]interface{})
+	user_id := user_claim["id"].(string)
+	user_model, err := gorm.G[database.User](database.Conn).
+		Where("id = ?", user_id).
+		First(ctx)
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror in Users' UpdateCurrentUser().")
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("User's not found"))
+	}
+
+	if req.Username != nil {
+		user_model.Username = *req.Username
+	}
+	if req.Password != nil {
+		new_hashed_password, err := auth.HashPassword(*req.Password)
+		if err != nil {
+			logger.Error().Err(err).Msg("Error hashing passsord in Users' UpdateCurrentUser().")
+			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("Couldn't process the password"))
+		}
+		user_model.Password = new_hashed_password
+	}
+	if req.Roles != nil || len(req.Roles) == 0 {
+		roles := utils.EnsureSliceItemsAreUnique(req.Roles)
+		if slices.Contains(roles, string(database.RoleEnum_Normal)) == false {
+			roles = append(roles, string(database.RoleEnum_Normal))
+		}
+		user_model.Roles = utils.StringSliceToEnumSlice[database.RoleEnum](roles)
+	}
+
+	err = database.Conn.Save(&user_model).Error
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("User's username is already used"))
+	}
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror in Users' UpdateCurrentUser().")
+		return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("Bad Request updating current User, try again later"))
+	}
+
+	return &usersv1.UpdateCurrentUserResponse{}, nil
+}

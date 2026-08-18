@@ -12,6 +12,9 @@ service UsersService {
     rpc GetAll(GetAllRequest) returns (GetAllResponse) {}
     rpc GetCurrentUser(GetCurrentUserRequest) returns (GetCurrentUserResponse) {}
     rpc GetUserById(GetUserByIdRequest) returns (GetUserByIdResponse) {}
+
+    rpc UpdateCurrentUser(UpdateCurrentUserRequest) returns (UpdateCurrentUserResponse) {}
+
 }
 
 message User {
@@ -162,3 +165,25 @@ message GetUserByIdResponse {
         }
     ]; //(buf.validate.field).repeated.unique = true   
 }
+
+message UpdateCurrentUserRequest {
+    optional string username = 1 [
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    optional string password = 2 [
+        (buf.validate.field).string.max_len = 256,
+        (buf.validate.field).string.min_len = 4
+    ];
+    repeated string roles = 3 [
+        (buf.validate.field).repeated.max_items = 6,
+        (buf.validate.field).repeated.items.string = {
+            min_len: 1
+            max_len: 50
+            in: ["Normal", "Management", "DBA", "Analytics", "Banned"]
+        }
+    ];
+}
+message UpdateCurrentUserResponse {
+}
+
