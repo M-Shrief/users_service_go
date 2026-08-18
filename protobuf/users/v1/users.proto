@@ -16,6 +16,7 @@ service UsersService {
     rpc UpdateCurrentUser(UpdateCurrentUserRequest) returns (UpdateCurrentUserResponse) {}
     rpc UpdateUserById(UpdateUserByIdRequest) returns (UpdateUserByIdResponse) {}
 
+    rpc DeleteCurrentUser(DeleteCurrentUserRequest) returns (DeleteCurrentUserResponse) {}
 }
 
 message User {
@@ -212,3 +213,10 @@ message UpdateUserByIdRequest {
 }
 message UpdateUserByIdResponse {
 }
+
+
+message DeleteCurrentUserRequest {
+}
+message DeleteCurrentUserResponse {
+}
+

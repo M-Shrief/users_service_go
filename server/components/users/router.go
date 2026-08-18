@@ -314,7 +314,7 @@ func (s *UserServer) UpdateCurrentUser(ctx context.Context, req *usersv1.UpdateC
 		First(ctx)
 	if err != nil {
 		logger.Error().Err(err).Msg("Unknown errror in Users' UpdateCurrentUser().")
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("User's not found"))
+		return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("Bad Request, try again later"))
 	}
 
 	if req.Username != nil {
@@ -410,4 +410,45 @@ func (s *UserServer) UpdateUserById(ctx context.Context, req *usersv1.UpdateUser
 	}
 
 	return &usersv1.UpdateUserByIdResponse{}, nil
+}
+
+func (s *UserServer) DeleteCurrentUser(ctx context.Context, req *usersv1.DeleteCurrentUserRequest) (*usersv1.DeleteCurrentUserResponse, error) {
+	callInfo, ok := connect.CallInfoForHandlerContext(ctx)
+	if !ok {
+		return nil, errors.New("Authorization header couldn't be extracted")
+	}
+	auth_header := callInfo.RequestHeader().Get("Authorization")
+	if auth_header == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Authorization header is missing"))
+	}
+
+	claims, err := auth.VerifyJWT(auth_header)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+	authorized_list := []string{
+		auth.CreatePermission(database.RoleEnum_Normal, auth.OPEnum_Write),
+	}
+
+	user_permissions, err := utils.InterfaceToStringSlice(claims["permissions"])
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	is_authorized := auth.CheckPermissions(authorized_list, user_permissions, auth.OPEnum_Write)
+	if is_authorized == false {
+		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("Not Authorized"))
+	}
+
+	user_claim := claims["user"].(map[string]interface{})
+	user_id := user_claim["id"].(string)
+	_, err = gorm.G[database.User](database.Conn).
+		Where("id = ?", user_id).
+		Delete(ctx)
+	if err != nil {
+		logger.Error().Err(err).Msg("Unknown errror in Users' DeleteCurrentUser().")
+		return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("Bad Request, try again later"))
+	}
+
+	return &usersv1.DeleteCurrentUserResponse{}, nil
 }
