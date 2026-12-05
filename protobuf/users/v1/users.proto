@@ -9,7 +9,7 @@ service UsersService {
     rpc Signup(SignupRequest) returns (SignupResponse) {}
     rpc Login(LoginRequest) returns (LoginResponse) {}
 
-    rpc GetAll(GetAllRequest) returns (GetAllResponse) {}
+    rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse) {}
     rpc GetCurrentUser(GetCurrentUserRequest) returns (GetCurrentUserResponse) {}
     rpc GetUserById(GetUserByIdRequest) returns (GetUserByIdResponse) {}
 
@@ -67,8 +67,15 @@ message SignupRequest {
 }
 
 message SignupResponse {
-    User user = 1;
-    string access_token = 2;
+    User user = 1 [
+        (buf.validate.field).required = true
+    ];
+    string access_token = 2 [
+        (buf.validate.field).required = true
+    ];
+    string refresh_token = 3 [
+        (buf.validate.field).required = true
+    ];
 }
 
 
@@ -86,11 +93,18 @@ message LoginRequest {
 }
 
 message LoginResponse {
-    User user = 1;
-    string access_token = 2;
+    User user = 1 [
+        (buf.validate.field).required = true
+    ];
+    string access_token = 2 [
+        (buf.validate.field).required = true
+    ];
+    string refresh_token = 3 [
+        (buf.validate.field).required = true
+    ];
 }
 
-message GetAllRequest {
+message GetAllUsersRequest {
     int64 limit = 1 [
         (buf.validate.field).int64 = {
             gte: 0,
@@ -104,7 +118,7 @@ message GetAllRequest {
     ];
 }
 
-message GetAllResponse {
+message GetAllUsersResponse {
     repeated User data = 1;
     int64 limit = 2 [
         (buf.validate.field).int64 = {
