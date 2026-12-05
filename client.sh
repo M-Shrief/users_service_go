@@ -2,30 +2,32 @@
 [ -n "$(go env GOBIN)" ] && export PATH="$(go env GOBIN):${PATH}"
 [ -n "$(go env GOPATH)" ] && export PATH="$(go env GOPATH)/bin:${PATH}"
 
+# Users
+
 ## Users' Singup
 # buf curl \
 #     --schema ./protobuf/users/v1/users.proto \
 #     --protocol grpc \
 #     --http2-prior-knowledge \
-#     --data '{"username": "username10","password": "password","roles": ["Normal"]}'\
+#     --data '{"username": "username3","password": "password","roles": ["Normal", "Banned"]}'\
 #     http://localhost:3001/users.v1.UsersService/Signup
 
 ## Users' Login
-buf curl \
-    --schema ./protobuf/users/v1/users.proto \
-    --protocol grpc \
-    --http2-prior-knowledge \
-    --data '{"username": "username10","password": "password"}'\
-    http://localhost:3001/users.v1.UsersService/Login
-
-## Users' GetAll
 # buf curl \
 #     --schema ./protobuf/users/v1/users.proto \
 #     --protocol grpc \
 #     --http2-prior-knowledge \
-#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODcwMDM2MTgsImlhdCI6MTc4Njk5NjQxOCwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ1c2VyIjp7ImlkIjoiYzNiM2IzNDctZDVmNi00YzUwLThjOTUtZTk4ZDcxZmUxZDJhIiwidXNlcm5hbWUiOiJ1c2VybmFtZTIiLCJyb2xlcyI6WyJOb3JtYWwiLCJEQkEiXX19.REyIFtMdSog3UEaYwvdsEz5nbYU72ofenxsz1BEQu7KSaznuggF4OyMjkh6c09jsrii0UhgQ5aQ1mT_6-8Wf0xF2mrATEQH8DlLtjKgpAhZ_Lkd8UrClPlMlBLh4qg4CSiwVqBlwpCGfAVsZ5i0vPO-5HNbnx69fhLuS2ITqk2iiWXZ60rtWMCjcG52DlqyHWABJFTRY4Hr4ICaZQUTnfCPFPjdUAbwxcr1oNXvnOu3NMEAqu3jxh-NuJwF53HaBqnEdYAzXh2TrbIVz_flxGfhCrg27kE3NKjU20q-ctNMgBSBHJjqVoRSaSNgQpFRskeMlxBgCSUH4XUX2Fdj382YKCWALGRY5ZHqmiM410mRo-Zs44IoBPjx_z2KfiQjrc3rv2YwkAe2g7FCE0hP6D_gUpTyNlmy4LUjEU6vviOGgt8eGUKi-728wdk_0I_8bZWZvh3pctC2JNNn_VbAmKOoK4czHt5-Kcw-2GFybF7bN9yg_mym6DxOFtvObl_JfN7kW_9wmaVxyi4Boca1qrhvn7fhlGoQY-kMqBqE9b1gxc0ItMW7exmt53A6utVNQ8fvkRbPFS6KdGL-sbGANZwP82KtLDUm_H75FZGwDeFEEUh852lMwCDxItgwmuDejF3E8990pX3iED2BdJP_SHZgW7bNeVRk-QU2V4m9t9Uk" \
+#     --data '{"username": "username1","password": "password"}'\
+#     http://localhost:3001/users.v1.UsersService/Login
+
+## Users' GetAllUsers
+# buf curl \
+#     --schema ./protobuf/users/v1/users.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODI4NTksImZhbWlseV9pZCI6ImUxZWYxMDUyLTg4OGItNDg5Yi1hNGY2LWIzMGRhNzI4NjMzYSIsImlhdCI6MTc5NjQ4MTk1OSwianRpIjoiYmEwZDE5OTgtMmNhZi00MGJhLWJiOGQtMDZmNDE5MDhjMmM0IiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJCYW5uZWQ6cmVhZCIsIkJhbm5lZDp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjM0ZDAzODYzLWZmNDMtNGE1ZC1hNzYwLTJiZWM3NzRiMzRmZSIsInVzZXJuYW1lIjoidXNlcm5hbWUzIiwicm9sZXMiOlsiTm9ybWFsIiwiQmFubmVkIl19fQ.aKWajPzMRYXz_QLcmiMd8Xio0jXdcNuHxr4Z2g8YkBkDlC13iMfGwfEMdGEMax5juDs3SDdfsfEAqn_dFuU9fefyRpk4zVxYlMzRIH0Sc7ePWp7SKAr-mAdj8K7xVzGWFFd57LTsZGObG_kfgMcLJkSGshUAG2weRQvLvMy3zDGBrMgo5FDS5iyxRaDFSsO6jJhqHA1AF0BC4kzFCpuZAoxSYARcR9Mznob5nXgO0E9wFfNLOPEk0Xt1FiKWzH6eWg9QllCUpg8XIJhFZvKu-KXOk9rheLjP0XzqjNHWFQDA1jMKqnfIYigY4UyoGCMpn40PMJ5q9pVM-2voTpXew4yKaOfNnDAkdckPWTIb1YeWnDhc8ZlI8uItiTsRB1FcD5kDr5U_5FMR46oSpImnjryFjRyqIBDPjy9KG_fLWRjqPR7iWfRR_cP1Hh-pDC9btBLVQK8lWptR9nl89WhWzZDrDWlbU0TCmIfUFW0-DBy4MMySJEccxS4P39vt_pvOQhXTXJs7LtgRpBzRnf2p9cGPZbT5CRtPk9Gnp-b8E5KNz5RDih3EvjZA6F0btnlBgTkstu_4j1pukzIPcPljgmF7ask5c36jpoTH9OwycrH8eHk84Amb_Q6spchWvYX9x3tpJHrE8yS5CC-cHDWwqarlXYkWS1MSWoZO2VpLU00" \
 #     --data '{"limit": 100, "offset": 0}' \
-#     http://localhost:3001/users.v1.UsersService/GetAll
+#     http://localhost:3001/users.v1.UsersService/GetAllUsers
 
 
 ## Users' GetCurrentUser
@@ -91,3 +93,106 @@ buf curl \
 #     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODcwNjI1NDUsImlhdCI6MTc4NzA1NTM0NSwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ1c2VyIjp7ImlkIjoiYzNiM2IzNDctZDVmNi00YzUwLThjOTUtZTk4ZDcxZmUxZDJhIiwidXNlcm5hbWUiOiJ1c2VybmFtZTIiLCJyb2xlcyI6WyJOb3JtYWwiLCJEQkEiXX19.XJZO6Ho-y1CAYE8tkFKUeX2Mo_CXqf-XhR89w0OeOPm5SorCTEFXWUFVJaJQbestXcfM76N0S8QHL3hhrOvOhZdpWy5Zd0dPPQj1ngyAC8EIt0brJx4okqU8jtKW5iXHautHgkv-UNhmJLfZWEXt19KRSbSQ96y41Y8cJdWY9eAX9cAS05JKvwUxKx6YklI0-qIJQ_IGf-0A_h2lfGiU4lgtwndVND7EQjru5I9hFPrWSdeTcdrrgQ3IQgnwUmB5ejVea2U7EGzdOuEvfsrDf6aCFItO9QM-SDIUEf8LAUWF249MLeRfBAfhYcrY0qY6VYANI4a17MaPm8f20m5CRkyvx98H60NWI7fk5X8JHZ1RQ6B9oGq_-PoF_IzToW9LhEZygP9hNmk4xVKTIM1Y6IQpfJEVb5QZzeZoSeCU8XOGPZg-qNTm3YtCCONw7oQwyJTcK4jT58GAmQ0m8GKNl7ISUTb-v--2uhCXJFuRaBAqQT_pkEM45x_-mCtQDlMoTkCp2mdoKq2zTX7e-zpcCLuJh_YecNJL1O70vIEUPzUDEZHWao8k7LQUALuDb_b-d0wiev1JKOP62a-b87PhFUVwAkTf-S_7QxPPQc0jhZYu7CvGumc6eYwJtV5RdAmSJaKcQ1YbH8LBtt3sq_FOVsOWUu1jg6_1tjhJfyrf-vA" \
 #     --data '{"id": "712fdb64-e7fd-442b-a0dd-846328aa93a2"}' \
 #     http://localhost:3001/users.v1.UsersService/BanUserById
+
+# JWTs
+
+## JWT's Refresh
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "refresh_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcwODY3NTksImZhbWlseV9pZCI6ImUxZWYxMDUyLTg4OGItNDg5Yi1hNGY2LWIzMGRhNzI4NjMzYSIsImlhdCI6MTc5NjQ4MTk1OSwianRpIjoiZmYwYTgxMmEtMzFhNi00Y2MwLWI1NDEtYjAxMzNhYWEzMjlhIiwidG9rZW5fdHlwZSI6InJlZnJlc2gifQ.aG9HTholgPGc4g6QeOj24iFGELP26FrJ47jv25joqc1CGlJ7h00e2hMDOBRl5bqKVJ6QsujkoJ4DbHKjLbmkAWnuyZkSVkgQWksLc78fl1zxT38AKi6ml-Day7_o1vyWrTqvtnSJC_e4pc-bUXl_vkMfYBsU2yvwWTJC8Bz403pfoIUWIOwF7Y9Yy7eVSMcpjX2qVvs22Xd-tZxosCAQ-Xa112pbwR1S59UwCvuHM9yrxFwPSwlGf3-bYVNtbWBMKEs0x-BAKNhODy3jlQc-K70FYLo4EgtW1DQewGt5MhhQEG-AIT_hvINULpanwS9g9k4mLElQ4DgjTAt_IzNkLTNuQvA8qs7dBhAUTTCryYrKxWeTn74_1FQBpohqztYzeik6arXFP8c-gecYXkx5lr9LUSxPco-d7IF79WUyt4cyhiST2dS9XgTZCyG-UQOF4xJhfoeWknS2I11hKzXE_H81gdxmzs8hu7zC3c_25aPZyX2fLqIt9nBTsiFRtdE3LPjh_t4RLWXwrd4VPxmaWfOQzmmjb-XJi6bwKUW7dJrcQXggorQo4zd3jnsfT8H7MRGS1wSzxJ9j_O4tAhH0aAPdGyaw0K1sRR0A91Al3ftH7BWv17vZvLeIDDJs5ghPy7SgNpHt9VIedh4Xq9A5ds-x4rjjaPifkFfB4qoBUZU" \
+#     http://localhost:3001/jwts.v1.JWTsService/Refresh
+
+
+## JWTs' GetAllJWTs
+buf curl \
+    --schema ./protobuf/jwts/v1/jwts.proto \
+    --protocol grpc \
+    --http2-prior-knowledge \
+    --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+    --data '{"limit": 100, "offset": 0}' \
+    http://localhost:3001/jwts.v1.JWTsService/GetAllJWTs
+
+# JWTs' GetAllJWTsByFamily
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"limit": 100, "offset": 0, "family_id": "6d23cda8-696f-4588-80df-f46b6fa7400f"}' \
+#     http://localhost:3001/jwts.v1.JWTsService/GetAllJWTsByFamily
+
+## JWTs' GetAllJWTsByUser
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"limit": 100, "offset": 0, "user_id": "58d6a475-d92a-4fb2-a7de-fdb065d1ae0b"}' \
+#     http://localhost:3001/jwts.v1.JWTsService/GetAllJWTsByUser
+
+
+# JWTs' GetJWTById
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"jti": "fee410ef-2dc7-48c4-b750-d10cf2c1ff8c"}' \
+#     http://localhost:3001/jwts.v1.JWTsService/GetJWTById
+
+
+## JWTs' UpdateJWTById
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"jti": "fee410ef-2dc7-48c4-b750-d10cf2c1ff8c", "is_banned": false}' \
+#     http://localhost:3001/jwts.v1.JWTsService/UpdateJWTById
+
+## JWTs' BanJWTById
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"jti": "fee410ef-2dc7-48c4-b750-d10cf2c1ff8c"}' \
+#     http://localhost:3001/jwts.v1.JWTsService/BanJWTById
+
+## JWTs' BanJWTsByFamily
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"family_id": "6d23cda8-696f-4588-80df-f46b6fa7400f"}' \
+#     http://localhost:3001/jwts.v1.JWTsService/BanJWTsByFamily
+
+## JWTs' BanJWTsByUser
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"user_id": "58d6a475-d92a-4fb2-a7de-fdb065d1ae0b"}' \
+#     http://localhost:3001/jwts.v1.JWTsService/BanJWTsByUser
+
+
+## JWTs' DeleteJWTById
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     --data '{"jti": "fee410ef-2dc7-48c4-b750-d10cf2c1ff8c"}' \
+#     http://localhost:3001/jwts.v1.JWTsService/DeleteJWTById
+
+## JWTs' Cleanup
+# buf curl \
+#     --schema ./protobuf/jwts/v1/jwts.proto \
+#     --protocol grpc \
+#     --http2-prior-knowledge \
+#     --header "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0ODY0OTMsImZhbWlseV9pZCI6ImMxMzU4MDJiLWNlYTItNDcwYS04MTQ3LTI2ZmU4YzI2OTU4NyIsImlhdCI6MTc5NjQ4NTU5MywianRpIjoiNzY0MWNiNjMtZWQ3YS00Y2VkLTk5NDAtMDkwN2JkYjA1NThmIiwicGVybWlzc2lvbnMiOlsiTm9ybWFsOnJlYWQiLCJOb3JtYWw6d3JpdGUiLCJEQkE6cmVhZCIsIkRCQTp3cml0ZSJdLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwidXNlciI6eyJpZCI6IjU4ZDZhNDc1LWQ5MmEtNGZiMi1hN2RlLWZkYjA2NWQxYWUwYiIsInVzZXJuYW1lIjoidXNlcm5hbWUxIiwicm9sZXMiOlsiTm9ybWFsIiwiREJBIl19fQ.cyAbDdcoKMuvi0ul-i5EF5IEGBHzTtCNFibQ8IUxHy9h1ultlf-EUiGiaeS7bqqo4Uk3YQWEc-GMRnPWT7VMGZbkEsMIOTecxYkTk9EObovQh7ylTBxrKsCke7oTx5WdX6qiww8GoNSyMuJIPJOwCBdi_HCyHP4gS4A6FDy4nABNgb5IMjIuRtu7WpZA4yBKZdN2Lr9MSObFnh0MNDwHggftvXx0FhAH6Gj984_45h22s0R1sw8naLH1q93izC8n_vr2JkYlIfVbJYkYliG1JlT-gQaL1GIj7VOVsyiNTgdvO7MI-N9oR6BYTkSks9NO3V526Mh3bXUwaQ0qg7cueGWZV074VqlgExZjt7CvxeFNH-ERPwS_9tLeMfE0jiBQtA2BJzCARVXl8aH2iPCn0PExBYvaS_Cy0oI1CFSFkQlLke9ed20kUBZ7I36SPicdMukKlfSAZVC5-M97NSBi9W9FKe4fnkNwkkaowFBrWTawXy0G4f3ki-tCB7BT2YvjL8MhYGjooFzhYoXLfFc8rPf7-l-p7vCJvOU8p_TSU9MGIEdARideu9f2gKeqMf7M-DdlTqh3B4I_ORrxEjhQAOthcJp3RJsWG6vVVkcOb9ZuoUv5jwHIDHbByZ3XbgcozGXrXDhvefI48CbhZ1gXTrgKGb6ug5eZOlvvop2Qrag" \
+#     http://localhost:3001/jwts.v1.JWTsService/Cleanup
