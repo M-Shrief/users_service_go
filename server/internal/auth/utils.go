@@ -25,7 +25,7 @@ func CheckItemOwnership(item_owner_id *uuid.UUID, claims schemas.Claims) bool {
 	if item_owner_id == nil {
 		return false
 	}
-	if item_owner_id != &claims.User.ID {
+	if item_owner_id.String() != claims.User.ID.String() {
 		return false
 	}
 	return true
