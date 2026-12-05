@@ -56,37 +56,66 @@ func assignValues() {
 
 // JWT
 var (
-	JWT_PRIVATE_KEY  *rsa.PrivateKey
-	JWT_PUBLIC_KEY   *rsa.PublicKey
-	JWT_PRIVATE_PATH string
-	JWT_PUBLIC_PATH  string
+	ACCESS_JWT_PRIVATE_KEY *rsa.PrivateKey
+	ACCESS_JWT_PUBLIC_KEY  *rsa.PublicKey
+
+	REFRESH_JWT_PRIVATE_KEY *rsa.PrivateKey
+	REFRESH_JWT_PUBLIC_KEY  *rsa.PublicKey
 )
 
 func assignJWTKeys() {
 
-	JWT_PRIVATE_PATH = envs["JWT_PRIVATE_PATH"]
-	JWT_PUBLIC_PATH = envs["JWT_PUBLIC_PATH"]
+	var ACCESS_JWT_PRIVATE_PATH = envs["ACCESS_JWT_PRIVATE_PATH"]
+	var ACCESS_JWT_PUBLIC_PATH = envs["ACCESS_JWT_PUBLIC_PATH"]
 
-	jwt_Private_File, err := os.ReadFile(JWT_PRIVATE_PATH)
+	access_private_file, err := os.ReadFile(ACCESS_JWT_PRIVATE_PATH)
 	if err != nil {
 		fmt.Printf("couldn't parse private JWT secret file: %v\n", err)
 		os.Exit(1)
 	}
 
-	JWT_PRIVATE_KEY, err = jwt.ParseRSAPrivateKeyFromPEM(jwt_Private_File)
+	ACCESS_JWT_PRIVATE_KEY, err = jwt.ParseRSAPrivateKeyFromPEM(access_private_file)
 	if err != nil {
 		fmt.Printf("couldn't parse private JWT secret: %v\n", err)
 		os.Exit(1)
 	}
 
 	// JWT
-	jwt_Public_File, err := os.ReadFile(JWT_PUBLIC_PATH)
+	access_puplic_file, err := os.ReadFile(ACCESS_JWT_PUBLIC_PATH)
 	if err != nil {
 		fmt.Printf("couldn't read public JWT secret file: %v\n", err)
 		os.Exit(1)
 	}
 
-	JWT_PUBLIC_KEY, err = jwt.ParseRSAPublicKeyFromPEM(jwt_Public_File)
+	ACCESS_JWT_PUBLIC_KEY, err = jwt.ParseRSAPublicKeyFromPEM(access_puplic_file)
+	if err != nil {
+		fmt.Printf("couldn't parse public JWT secret: %v\n", err)
+		os.Exit(1)
+	}
+
+	var REFRESH_JWT_PRIVATE_PATH = envs["ACCESS_JWT_PRIVATE_PATH"]
+	var REFRESH_JWT_PUBLIC_PATH = envs["ACCESS_JWT_PUBLIC_PATH"]
+
+	refresh_private_file, err := os.ReadFile(REFRESH_JWT_PRIVATE_PATH)
+	if err != nil {
+		fmt.Printf("couldn't parse private JWT secret file: %v\n", err)
+		os.Exit(1)
+	}
+
+	REFRESH_JWT_PRIVATE_KEY, err = jwt.ParseRSAPrivateKeyFromPEM(refresh_private_file)
+	if err != nil {
+		fmt.Printf("couldn't parse private JWT secret: %v\n", err)
+		os.Exit(1)
+	}
+
+	// JWT
+	refresh_puplic_file, err := os.ReadFile(REFRESH_JWT_PUBLIC_PATH)
+	if err != nil {
+		fmt.Printf("couldn't read public JWT secret file: %v\n", err)
+		os.Exit(1)
+	}
+
+	REFRESH_JWT_PUBLIC_KEY, err = jwt.ParseRSAPublicKeyFromPEM(refresh_puplic_file)
 	if err != nil {
 		fmt.Printf("couldn't parse public JWT secret: %v\n", err)
 		os.Exit(1)
