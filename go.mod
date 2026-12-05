@@ -16,6 +16,7 @@ require (
 	github.com/joho/godotenv v1.5.1
 	github.com/pkg/errors v0.9.1
 	github.com/rs/zerolog v1.35.1
+	github.com/valkey-io/valkey-glide/go/v2 v2.6.1
 	golang.org/x/crypto v0.55.0
 	google.golang.org/protobuf v1.36.12
 	gorm.io/driver/postgres v1.6.2
