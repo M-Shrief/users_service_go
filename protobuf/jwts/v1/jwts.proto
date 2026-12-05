@@ -1,0 +1,303 @@
+syntax = "proto3";
+
+package jwts.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "users/v1/users.proto";
+
+
+service JWTsService {
+    rpc Refresh(RefreshRequest) returns (RefreshResponse) {}
+    
+    rpc GetAllJWTs(GetAllJWTsRequest) returns (GetAllJWTsResponse) {}
+    rpc GetAllJWTsByFamily(GetAllJWTsByFamilyRequest) returns (GetAllJWTsByFamilyResponse) {}
+    rpc GetAllJWTsByUser(GetAllJWTsByUserRequest) returns (GetAllJWTsByUserResponse) {}
+    rpc GetJWTById(GetJWTByIdRequest) returns (GetJWTByIdResponse) {}
+    rpc UpdateJWTById(UpdateJWTByIdRequest) returns (UpdateJWTByIdResponse) {}
+    rpc BanJWTById(BanJWTByIdRequest) returns (BanJWTByIdResponse) {}
+    rpc BanJWTsByFamily(BanJWTsByFamilyRequest) returns (BanJWTsByFamilyResponse) {}
+    rpc BanJWTsByUser(BanJWTsByUserRequest) returns (BanJWTsByUserResponse) {}
+    rpc DeleteJWTById(DeleteJWTByIdRequest) returns (DeleteJWTByIdResponse) {}
+    rpc Cleanup(CleanupRequest) returns (CleanupResponse) {}
+}
+
+message JWT {
+    string jti = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+    string family_id = 2 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+    string token_type = 3 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string = {
+            max_len: 50
+            in: ["access", "refresh"]
+        }
+    ];
+    bool used = 4 [
+        (buf.validate.field).required = true
+    ];
+    bool is_banned = 5 [
+        (buf.validate.field).required = true
+    ];
+    google.protobuf.Timestamp exp = 6 [
+        (buf.validate.field).required = true
+    ];
+    google.protobuf.Timestamp iat = 7 [
+        (buf.validate.field).required = true
+    ];
+    string user_id = 8 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+
+message RefreshRequest {}
+
+message RefreshResponse {
+    string access_token = 1 [
+        (buf.validate.field).required = true
+    ];
+    string refresh_token = 2 [
+        (buf.validate.field).required = true
+    ];
+
+}
+
+message GetAllJWTsRequest {
+    int64 limit = 1 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+            lte: 100
+        }
+    ];
+    int64 offset = 2 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];
+}
+
+message GetAllJWTsByFamilyRequest {
+    int64 limit = 1 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+            lte: 100
+        }
+    ];
+    int64 offset = 2 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];
+    string family_id = 3 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+
+message GetAllJWTsByUserRequest {
+    int64 limit = 1 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+            lte: 100
+        }
+    ];
+    int64 offset = 2 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];
+    string user_id = 3 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+
+message GetAllJWTsResponse {
+    repeated JWT data = 1;
+    int64 limit = 2 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+            lte: 100
+        }
+    ];  
+    int64 offset = 3 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];
+    int64 total_count = 4 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];  
+}
+
+message GetAllJWTsByFamilyResponse {
+    repeated JWT data = 1;
+    int64 limit = 2 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+            lte: 100
+        }
+    ];  
+    int64 offset = 3 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];
+    int64 total_count = 4 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];  
+}
+
+message GetAllJWTsByUserResponse {
+    repeated JWT data = 1;
+    int64 limit = 2 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+            lte: 100
+        }
+    ];  
+    int64 offset = 3 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];
+    int64 total_count = 4 [
+        (buf.validate.field).int64 = {
+            gte: 0,
+        }
+    ];  
+}
+
+message GetJWTByIdRequest {
+    string jti = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+
+message GetJWTByIdResponse {
+    string jti = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+    string family_id = 2 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+    string token_type = 3 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string = {
+            max_len: 50
+            in: ["access", "refresh"]
+        }
+    ];
+    bool used = 4 [
+        (buf.validate.field).required = true
+    ];
+    bool is_banned = 5 [
+        (buf.validate.field).required = true
+    ];
+    google.protobuf.Timestamp exp = 6 [
+        (buf.validate.field).required = true
+    ];
+    google.protobuf.Timestamp iat = 7 [
+        (buf.validate.field).required = true
+    ];
+    string user_id = 8 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+
+    users.v1.User user = 9 [
+        (buf.validate.field).required = true
+    ];
+}
+
+
+message UpdateJWTByIdRequest {
+    string jti = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+
+    optional string family_id = 2 [
+        (buf.validate.field).required = false,
+        (buf.validate.field).string.uuid = true
+    ];
+    optional string token_type = 3 [
+        (buf.validate.field).required = false,
+        (buf.validate.field).string = {
+            max_len: 50
+            in: ["access", "refresh"]
+        }
+    ];
+    optional bool used = 4 [
+        (buf.validate.field).required = false
+    ];
+    optional bool is_banned = 5 [
+        (buf.validate.field).required = false
+    ];
+    optional google.protobuf.Timestamp exp = 6 [
+        (buf.validate.field).required = false
+    ];
+    optional google.protobuf.Timestamp iat = 7 [
+        (buf.validate.field).required = false
+    ];
+    optional string user_id = 8 [
+        (buf.validate.field).required = false,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+
+message UpdateJWTByIdResponse {}
+
+message BanJWTByIdRequest {
+    string jti = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+message BanJWTByIdResponse {}
+
+message BanJWTsByFamilyRequest {
+    string family_id = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+message BanJWTsByFamilyResponse {}
+
+message BanJWTsByUserRequest {
+    string user_id = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+message BanJWTsByUserResponse {}
+
+
+message DeleteJWTByIdRequest {
+    string jti = 1 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).string.uuid = true
+    ];
+}
+
+
+message DeleteJWTByIdResponse {}
+
+
+message CleanupRequest {}
+
+
+message CleanupResponse {}
