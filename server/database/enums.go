@@ -19,6 +19,9 @@ func CreateEnumsIfNotExists() {
 		if err := tx.Exec(RoleEnum_CreateSQLIfNotExists).Error; err != nil {
 			return err
 		}
+		if err := tx.Exec(TokenTypeEnum_CreateSQLIfNotExists).Error; err != nil {
+			return err
+		}
 
 		return nil
 	})
@@ -165,4 +168,48 @@ func (rs RolesType) Value() (driver.Value, error) {
 	}
 	sb.WriteString("}")
 	return sb.String(), nil
+}
+
+type TokenTypeEnum string
+
+const (
+	TokenTypeEnum_Access  TokenTypeEnum = "access"
+	TokenTypeEnum_Refresh TokenTypeEnum = "refresh"
+)
+
+var TokenTypeEnum_CreateSQLIfNotExists = fmt.Sprintf(
+	`DO $$ BEGIN
+		IF NOT EXISTS (
+			SELECT 1 FROM pg_type 
+			WHERE typname = '%s' 
+			AND typnamespace = 'public'::regnamespace
+		) THEN
+			CREATE TYPE %s AS ENUM ('%s', '%s');
+		END IF;
+	END $$;
+	`,
+	`token_type_enum`, `token_type_enum`, TokenTypeEnum_Access, TokenTypeEnum_Refresh,
+)
+
+// Implement the driver.Valuer interface to save to DB
+func (tp TokenTypeEnum) Value() (driver.Value, error) {
+	return string(tp), nil
+}
+
+// Implement the sql.Scanner interface to read from DB
+func (tp *TokenTypeEnum) Scan(value interface{}) error {
+	if value == nil {
+		*tp = ""
+		return nil
+	}
+	// Postgres often returns []byte, MySQL might return string
+	switch v := value.(type) {
+	case []byte:
+		*tp = TokenTypeEnum(v)
+	case string:
+		*tp = TokenTypeEnum(v)
+	default:
+		return errors.New("invalid type for TokenTypeEnum")
+	}
+	return nil
 }
