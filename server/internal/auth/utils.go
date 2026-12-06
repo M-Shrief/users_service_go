@@ -6,8 +6,6 @@ import (
 	"users_service_go/server/internal/errs"
 	"users_service_go/server/internal/logger"
 	"users_service_go/server/schemas"
-
-	"github.com/google/uuid"
 )
 
 func CheckAdminPermissions(user_permissions []string, op OPEnum) bool {
@@ -19,16 +17,6 @@ func CheckAdminPermissions(user_permissions []string, op OPEnum) bool {
 
 	is_adminstrator := CheckIfPermitted(authorized_list, user_permissions, op)
 	return is_adminstrator
-}
-
-func CheckItemOwnership(item_owner_id *uuid.UUID, claims schemas.Claims) bool {
-	if item_owner_id == nil {
-		return false
-	}
-	if item_owner_id.String() != claims.User.ID.String() {
-		return false
-	}
-	return true
 }
 
 func VerifyingAdminUser(token string, op OPEnum, caused_in errs.CausedIn, token_type database.TokenTypeEnum) (*schemas.Claims, error) {
